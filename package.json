@@ -1,0 +1,19 @@
+{
+  "name": "pdf-batch-stamp",
+  "version": "1.0.0",
+  "description": "",
+  "main": "stamp.js",
+  "type": "module",
+  "scripts": {
+    "start": "node stamp.js",
+    "stamp": "node stamp.js --cli"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "archiver": "^7.0.1",
+    "pdfjs-dist": "^4.10.38",
+    "yauzl": "^3.4.0"
+  }
+}
