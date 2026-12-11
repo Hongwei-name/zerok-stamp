@@ -197,18 +197,18 @@ button:not(:disabled):hover, .download:hover { background: var(--lilac); }
   </div>
   <div class="options">
   <label><input id="requireSeam" type="checkbox" checked> 多页合同自动加盖骑缝章</label>
-  <small>主系统校验要求多页盖章件保留骑缝章。</small>
+  <small>将印章切片依次盖在每页右侧。</small>
   <details>
     <summary>模板要求与自动盖章设置</summary>
     <label for="rules">模板章位（每行填写页码和章类型）</label>
     <textarea id="rules" placeholder="例如&#10;12 甲方公章&#10;12 乙方公章"></textarea>
-    <small>填写后按这些章位校验。未手动放章的合同会按模板盖章，模板留空时默认盖在末页。</small>
+    <small>未手动放章的合同会按模板盖章，模板留空时默认盖在末页。</small>
     <label>自动主章尺寸（pt） <input id="size" type="number" min="40" max="220" value="120" required></label>
     <label>自动主章底边距（pt） <input id="bottom" type="number" min="0" value="40" required></label>
   </details>
   </div>
   <div class="actions">
-    <button class="primary" id="submit" disabled>批量盖章并校验</button>
+    <button class="primary" id="submit" disabled>批量盖章并下载</button>
     <a id="download" class="download" download="员工已盖章合同.zip" hidden>下载结果 ZIP</a>
   </div>
   <p id="status" role="status" aria-live="polite"></p>
@@ -383,7 +383,7 @@ async function loadDocument(file) {
     });
     const pdf = await pdfTask.promise;
     if (ticket !== renderTicket) return;
-    if (pdf.numPages < 1 || pdf.numPages > 100) throw new Error('主系统仅接受 1–100 页的合同');
+    if (pdf.numPages < 1 || pdf.numPages > 100) throw new Error('每份 PDF 支持 1–100 页');
     const maxPixels = Math.min(1500000, 48000000 / pdf.numPages);
     const first = makeSheet(await pdf.getPage(1), 1, maxPixels);
     if (ticket !== renderTicket) return;
@@ -676,7 +676,7 @@ byId('batch').addEventListener('submit',async event => {
   clearDownload();
   submitting = true;
   refreshControls();
-  status.textContent = '正在盖章并逐份校验…';
+  status.textContent = '正在批量盖章…';
   try {
     const snapshot = documents.map(file => ({...file,positions:file.positions.map(({id,...mark}) => mark)}));
     const files = await Promise.all(snapshot.map(async file =>
@@ -697,11 +697,11 @@ byId('batch').addEventListener('submit',async event => {
     }
     if (encodedLength > 126 * 1024 * 1024) throw new Error('批次文件太大，请分批处理');
     const response = await post('/stamp',{files,images,options});
-    const passed = Number(response.headers.get('X-Stamped-Count'));
+    const stamped = Number(response.headers.get('X-Stamped-Count'));
     const failed = Number(response.headers.get('X-Failed-Count'));
     download.href = URL.createObjectURL(await response.blob());
     download.hidden = false;
-    status.textContent = '通过 ' + passed + ' 份，失败 ' + failed + ' 份。' + (failed ? '失败原因见 ZIP 内的「未通过校验.txt」。' : '');
+    status.textContent = '已盖章 ' + stamped + ' 份，失败 ' + failed + ' 份。' + (failed ? '失败原因见 ZIP 内的「盖章失败.txt」。' : '');
     download.click();
   } catch (error) {
     status.textContent = error.message;

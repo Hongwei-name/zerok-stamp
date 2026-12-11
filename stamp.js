@@ -5,7 +5,7 @@ import { finished } from 'node:stream/promises';
 import path from 'node:path';
 import archiver from 'archiver';
 import yauzl from 'yauzl';
-import { roles, verifiedStamp } from './verify.js';
+import { roles, stampPdf } from './pdf-stamp.js';
 
 const maxPdf = 8 * 1024 * 1024;
 const maxRequest = 128 * 1024 * 1024;
@@ -49,7 +49,7 @@ async function expandUploads(uploads) {
         if (parts[0] === '__MACOSX' || parts.at(-1).startsWith('._')) continue;
         const pdfName = parts.at(-1);
         if (!validName(pdfName)) throw new Error('ZIP 中包含无效的 PDF 文件名');
-        if (entry.uncompressedSize > maxPdf) throw new Error(`${pdfName} 超过主系统 8 MiB 限制`);
+        if (entry.uncompressedSize > maxPdf) throw new Error(`${pdfName} 超过单份 PDF 的 8 MiB 限制`);
         reserve(entry.uncompressedSize);
         const stream = await archive.openReadStreamPromise(entry);
         const chunks = [];
@@ -83,8 +83,9 @@ async function batch(files, images, options) {
   const failures = [];
   for (const file of files) {
     try {
-      if (file.bytes.length > maxPdf) throw new Error('原件超过主系统 8 MiB 限制');
-      output.push({ name: file.name, bytes: await verifiedStamp(file.bytes, images, { ...options, positions: file.positions }) });
+      if (file.bytes.length > maxPdf) throw new Error('原件超过 8 MiB 限制');
+      const stamped = await stampPdf(file.bytes, images, { ...options, positions: file.positions });
+      output.push({ name: file.name, bytes: Buffer.from(stamped) });
     } catch (error) {
       failures.push(`${file.name}：${error.message}`);
     }
@@ -98,7 +99,7 @@ async function zip(destination, output, failures) {
   const done = finished(destination);
   archive.pipe(destination);
   for (const file of output) archive.append(file.bytes, { name: file.name });
-  if (failures.length) archive.append(failures.join('\r\n'), { name: '未通过校验.txt' });
+  if (failures.length) archive.append(failures.join('\r\n'), { name: '盖章失败.txt' });
   await Promise.all([archive.finalize(), done]);
 }
 
@@ -107,9 +108,10 @@ function json(response, status, payload) {
   response.end(JSON.stringify(payload));
 }
 
-async function serve(request, response, port) {
-  if (![`127.0.0.1:${port}`, `localhost:${port}`].includes(request.headers.host)) {
-    return json(response, 403, { error: '仅允许本机访问' });
+async function serve(request, response, allowedOrigins) {
+  const origin = allowedOrigins.get(request.headers.host);
+  if (!origin) {
+    return json(response, 403, { error: '访问地址未配置' });
   }
   if (request.method === 'GET' && request.url === '/') {
     response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
@@ -148,7 +150,7 @@ async function serve(request, response, port) {
   if (request.method !== 'POST' || !['/stamp', '/import'].includes(request.url)) {
     return json(response, 404, { error: '页面不存在' });
   }
-  if ((request.headers.origin && request.headers.origin !== `http://${request.headers.host}`) ||
+  if ((request.headers.origin && request.headers.origin !== origin) ||
       !request.headers['content-type']?.startsWith('application/json')) {
     return json(response, 403, { error: '仅支持本页面提交' });
   }
@@ -190,11 +192,11 @@ async function cli() {
   const files = await Promise.all(names.map(async name => ({ name, bytes: await fs.readFile(path.join('input', name)) })));
   const result = await batch(files, { PARTY_A_OFFICIAL: await fs.readFile('stamp.png') }, {});
   for (const failure of result.failures) console.error(failure);
-  if (!result.output.length) throw new Error('没有合同通过校验');
+  if (!result.output.length) throw new Error('没有合同成功盖章');
   await fs.mkdir('output', { recursive: true });
   for (const file of result.output) await fs.writeFile(path.join('output', file.name), file.bytes);
   await zip(createWriteStream('stamped-files.zip'), result.output, result.failures);
-  console.log(`通过 ${result.output.length} 份，已输出 stamped-files.zip`);
+  console.log(`已盖章 ${result.output.length} 份，已输出 stamped-files.zip`);
   if (result.failures.length) process.exitCode = 1;
 }
 
@@ -202,11 +204,23 @@ if (process.argv.includes('--cli')) {
   cli().catch(error => { console.error(error.message); process.exitCode = 1; });
 } else {
   const port = Number(process.env.STAMP_PORT ?? 3177);
+  const host = process.env.STAMP_HOST ?? '127.0.0.1';
+  const allowedOrigins = new Map([
+    [`127.0.0.1:${port}`, `http://127.0.0.1:${port}`],
+    [`localhost:${port}`, `http://localhost:${port}`],
+  ]);
+  if (process.env.STAMP_ORIGIN) {
+    const url = new URL(process.env.STAMP_ORIGIN);
+    if (!['http:', 'https:'].includes(url.protocol) || url.href !== url.origin + '/') {
+      throw new Error('STAMP_ORIGIN 必须是 HTTP 或 HTTPS 站点地址，不含路径、参数或账号信息');
+    }
+    allowedOrigins.set(url.host, url.origin);
+  }
   const server = createServer((request, response) => {
-    serve(request, response, port).catch(error => {
+    serve(request, response, allowedOrigins).catch(error => {
       if (response.headersSent) response.destroy(error);
       else json(response, 400, { error: error.message });
     });
   });
-  server.listen(port, '127.0.0.1', () => console.log(`批量盖章 http://127.0.0.1:${port}`));
+  server.listen(port, host, () => console.log(`批量盖章服务监听 ${host}:${port}`));
 }

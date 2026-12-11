@@ -3,6 +3,7 @@ node_modules/
 .env.*
 /input/
 /output/
+/dist/
 /stamp.png
 /stamped-files.zip
 *.log
