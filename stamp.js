@@ -6,12 +6,23 @@ import path from 'node:path';
 import archiver from 'archiver';
 import yauzl from 'yauzl';
 import { roles, stampPdf } from './pdf-stamp.js';
+import { convertImageBatch } from './image-converter.js';
 
 const maxPdf = 8 * 1024 * 1024;
 const maxRequest = 128 * 1024 * 1024;
 const maxExpanded = 95 * 1024 * 1024;
 const maxContracts = 100;
 const maxZipEntries = 1000;
+const staticDirectory = path.resolve('dist');
+const contentTypes = new Map([
+  ['.css', 'text/css; charset=utf-8'],
+  ['.html', 'text/html; charset=utf-8'],
+  ['.ico', 'image/vnd.microsoft.icon'],
+  ['.js', 'text/javascript; charset=utf-8'],
+  ['.json', 'application/json; charset=utf-8'],
+  ['.png', 'image/png'],
+  ['.svg', 'image/svg+xml'],
+]);
 const validName = name => typeof name === 'string' &&
   !/[\\/:*?"<>|\x00-\x1f]/.test(name) && /\.pdf$/i.test(name);
 
@@ -93,13 +104,13 @@ async function batch(files, images, options) {
   return { output, failures };
 }
 
-async function zip(destination, output, failures) {
+async function zip(destination, output, failures, failureFile = '盖章失败.txt') {
   const archive = archiver('zip', { store: true });
   archive.on('error', error => destination.destroy(error));
   const done = finished(destination);
   archive.pipe(destination);
   for (const file of output) archive.append(file.bytes, { name: file.name });
-  if (failures.length) archive.append(failures.join('\r\n'), { name: '盖章失败.txt' });
+  if (failures.length) archive.append(failures.join('\r\n'), { name: failureFile });
   await Promise.all([archive.finalize(), done]);
 }
 
@@ -108,19 +119,42 @@ function json(response, status, payload) {
   response.end(JSON.stringify(payload));
 }
 
+async function serveStatic(request, response) {
+  const pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
+  const target = pathname === '/'
+    ? path.join(staticDirectory, 'index.html')
+    : path.resolve(staticDirectory, `.${pathname}`);
+  if (!target.startsWith(staticDirectory + path.sep) && target !== staticDirectory) {
+    return json(response, 404, { error: '资源不存在' });
+  }
+  let bytes;
+  let filePath = target;
+  try {
+    bytes = await fs.readFile(filePath);
+  } catch (error) {
+    if (error.code !== 'ENOENT') {
+      throw error;
+    }
+    if (!request.headers.accept?.includes('text/html')) {
+      return json(response, 404, { error: '资源不存在' });
+    }
+    filePath = path.join(staticDirectory, 'index.html');
+    bytes = await fs.readFile(filePath);
+  }
+  response.writeHead(200, {
+    'Content-Type': contentTypes.get(path.extname(filePath)) ?? 'application/octet-stream',
+    'Cache-Control': path.extname(filePath) === '.html' ? 'no-store' : 'public, max-age=3600',
+  });
+  response.end(bytes);
+}
+
 async function serve(request, response, allowedOrigins) {
   const origin = allowedOrigins.get(request.headers.host);
   if (!origin) {
     return json(response, 403, { error: '访问地址未配置' });
   }
   if (request.method === 'GET' && request.url === '/') {
-    response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
-    response.end(await fs.readFile(new URL('./index.html', import.meta.url)));
-    return;
-  }
-  if (request.method === 'GET' && request.url === '/tokens.css') {
-    response.writeHead(200, { 'Content-Type': 'text/css; charset=utf-8', 'Cache-Control': 'no-store' });
-    response.end(await fs.readFile(new URL('./tokens.css', import.meta.url)));
+    await serveStatic(request, response);
     return;
   }
   if (request.method === 'GET' && request.url === '/favicon.ico') {
@@ -147,7 +181,11 @@ async function serve(request, response, allowedOrigins) {
     }
     return;
   }
-  if (request.method !== 'POST' || !['/stamp', '/import'].includes(request.url)) {
+  if (request.method === 'GET') {
+    await serveStatic(request, response);
+    return;
+  }
+  if (request.method !== 'POST' || !['/stamp', '/import', '/convert'].includes(request.url)) {
     return json(response, 404, { error: '页面不存在' });
   }
   if ((request.headers.origin && request.headers.origin !== origin) ||
@@ -164,8 +202,20 @@ async function serve(request, response, allowedOrigins) {
     }
     chunks.push(chunk);
   }
-  const { files, images, options } = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+  const { files, images, options, format } = JSON.parse(Buffer.concat(chunks).toString('utf8'));
   if (!Array.isArray(files) || !files.length || files.length > maxContracts) throw new Error('请选择 1–100 个 PDF 或 ZIP 文件');
+  if (request.url === '/convert') {
+    const result = await convertImageBatch(files, format);
+    response.writeHead(200, {
+      'Content-Type': 'application/zip',
+      'Content-Disposition': 'attachment; filename="converted-files.zip"',
+      'X-Converted-Count': String(result.output.length),
+      'X-Failed-Count': String(result.failures.length),
+      'Cache-Control': 'no-store',
+    });
+    await zip(response, result.output, result.failures, '转换失败.txt');
+    return;
+  }
   const contracts = await expandUploads(files);
   if (request.url === '/import') {
     checkDistinctNames(contracts);
@@ -208,6 +258,8 @@ if (process.argv.includes('--cli')) {
   const allowedOrigins = new Map([
     [`127.0.0.1:${port}`, `http://127.0.0.1:${port}`],
     [`localhost:${port}`, `http://localhost:${port}`],
+    ['127.0.0.1:5173', 'http://127.0.0.1:5173'],
+    ['localhost:5173', 'http://localhost:5173'],
   ]);
   if (process.env.STAMP_ORIGIN) {
     const url = new URL(process.env.STAMP_ORIGIN);

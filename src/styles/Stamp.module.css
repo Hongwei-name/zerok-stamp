@@ -1,0 +1,685 @@
+.page {
+  display: grid;
+  min-height: 0;
+  height: 100%;
+  grid-template-rows: auto minmax(0, 1fr);
+  width: min(100%, 1500px);
+  gap: 18px;
+  margin: 0 auto;
+  overflow: hidden;
+}
+
+.pageHeader {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.pageIcon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 13px;
+  background: var(--coral-soft);
+  color: var(--coral-deep);
+}
+
+.eyebrow {
+  margin-bottom: 4px;
+  color: var(--coral-deep);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.pageHeader h1 {
+  margin: 0;
+  font: var(--type-section);
+}
+
+.toolCard {
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.toolContent {
+  min-height: 0;
+  height: 100%;
+  padding: 18px;
+  overflow: hidden;
+}
+
+.desktopStampLayout {
+  display: grid;
+  min-height: 0;
+  height: 100%;
+  grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 18px;
+}
+
+.desktopControls {
+  min-height: 0;
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.controls {
+  display: grid;
+  gap: 12px;
+}
+
+.controlCard {
+  min-width: 0;
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.cardHeader {
+  gap: 5px;
+  padding: 16px 16px 10px;
+}
+
+.cardHeader [data-slot='card-title'] {
+  font-size: 14px;
+}
+
+.cardHeader p {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+
+.controlBody {
+  display: grid;
+  gap: 10px;
+  padding: 0 16px 16px;
+}
+
+.fileInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.fileActions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.fileCount {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+
+.contractList {
+  display: grid;
+  max-height: 160px;
+  gap: 4px;
+  overflow: auto;
+}
+
+.contractItem {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  text-align: left;
+}
+
+.contractItem span {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.contractItem small {
+  margin-left: auto;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.contractItemActive {
+  background: var(--coral-soft);
+}
+
+.imageField {
+  display: grid;
+  gap: 6px;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.imageField input[type='file'] {
+  min-height: 35px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 11px;
+}
+
+.fileClear {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  font-size: 12px;
+  text-align: left;
+}
+
+.details {
+  display: grid;
+  gap: 10px;
+  padding-top: 6px;
+}
+
+.details summary,
+.mobileControls summary {
+  color: var(--plum);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.checkboxField {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 12px;
+}
+
+.checkboxField input {
+  accent-color: var(--coral-deep);
+}
+
+.fieldLabel {
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.select,
+.textarea {
+  width: 100%;
+  min-height: 36px;
+  padding: 7px 9px;
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 12px;
+}
+
+.textarea {
+  min-height: 68px;
+  resize: vertical;
+}
+
+.actionRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 4px 0;
+}
+
+.actionRow button {
+  height: 32px;
+  padding-inline: 9px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+
+.hint {
+  margin: -4px 0 0;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.numberRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.numberRow label {
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.numberRow input {
+  height: 34px;
+  border-radius: 9px;
+  font-size: 12px;
+}
+
+.submitButton {
+  width: 100%;
+  min-height: 48px;
+  border-radius: 16px;
+  font-weight: 650;
+}
+
+.status {
+  min-height: 18px;
+  margin: -4px 2px 0;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.error {
+  color: var(--destructive);
+}
+
+.previewPanel {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  height: clamp(360px, calc(100dvh - 260px), 780px);
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.previewHeader {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px 10px;
+}
+
+.previewHeader h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.previewHeader p {
+  max-width: 370px;
+  margin: 5px 0 0;
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pageTools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+}
+
+.pageTools button {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+}
+
+.pageInputLabel {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+
+.pageInputLabel input {
+  width: 45px;
+  height: 30px;
+  padding: 3px 5px;
+  border-radius: 8px;
+  font-size: 12px;
+  text-align: center;
+}
+
+.previewHint {
+  display: flex;
+  flex: none;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 20px 9px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+
+.previewStatus {
+  flex: none;
+  min-height: 0;
+  padding: 0 20px;
+  color: var(--coral-deep);
+  font-size: 12px;
+}
+
+.stage {
+  display: grid;
+  min-height: 0;
+  flex: 1;
+  align-content: start;
+  justify-items: center;
+  gap: 16px;
+  overflow: auto;
+  padding: 16px;
+  background: var(--canvas);
+  overscroll-behavior: contain;
+}
+
+.previewEmpty {
+  display: grid;
+  min-height: 360px;
+  justify-items: center;
+  align-content: center;
+  gap: 11px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+
+.pdfSheet {
+  position: relative;
+  width: min(100%, 780px);
+  flex: none;
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: var(--sheet-shadow);
+  touch-action: pan-y pinch-zoom;
+}
+
+.pdfCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+}
+
+.mark {
+  position: absolute;
+  border: 1px dashed transparent;
+  border-radius: 2px;
+}
+
+.mark:hover,
+.markSelected {
+  border-color: var(--coral-deep);
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
+}
+
+.markImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: grab;
+  touch-action: none;
+}
+
+.markImage:active {
+  cursor: grabbing;
+}
+
+.markImage img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.markDelete {
+  position: absolute;
+  top: -9px;
+  right: -9px;
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--surface);
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.mobileStampLayout {
+  display: grid;
+  min-height: 0;
+  gap: 12px;
+}
+
+.mobileDocumentToolbar {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--card);
+}
+
+.mobileDocumentMeta {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 2px;
+}
+
+.mobileDocumentMeta strong {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mobileDocumentMeta span {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+
+.mobileDocumentSelect {
+  min-width: 0;
+  max-width: 45%;
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 12px;
+}
+
+.mobileFileInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.mobileStampLayout .previewPanel {
+  height: clamp(340px, 54dvh, 560px);
+  min-height: 0;
+  border-radius: var(--radius-card);
+}
+
+.mobileStampLayout .previewEmpty {
+  min-height: 220px;
+}
+
+.mobileStampLayout .previewHeader {
+  align-items: flex-start;
+  padding: 12px;
+}
+
+.mobileStampLayout .previewHeader p {
+  max-width: min(45vw, 220px);
+}
+
+.mobileStampLayout .previewHint {
+  padding: 0 12px 8px;
+}
+
+.mobileStampLayout .previewStatus {
+  padding: 0 12px;
+}
+
+.mobileStampLayout .stage {
+  max-height: none;
+  padding: 10px;
+}
+
+.mobileStampLayout .pageTools {
+  gap: 4px;
+}
+
+.mobileStampLayout .pageTools button {
+  width: 36px;
+  height: 36px;
+}
+
+.mobileStampLayout .pageInputLabel {
+  gap: 4px;
+  font-size: 12px;
+}
+
+.mobileActionDock {
+  position: sticky;
+  bottom: -22px;
+  z-index: 5;
+  display: grid;
+  gap: 8px;
+  margin: 0 -14px;
+  padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border);
+  background: color-mix(in srgb, var(--background) 94%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+.mobileActionStatus {
+  min-height: 18px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.mobileActionError {
+  color: var(--destructive);
+}
+
+.mobileActionButtons {
+  display: grid;
+  grid-template-columns: minmax(100px, 0.8fr) minmax(0, 1.5fr);
+  gap: 8px;
+}
+
+.mobileActionButtons button {
+  min-height: 44px;
+}
+
+.mobileSettingsSheet {
+  height: min(86dvh, 720px);
+  max-height: 86dvh;
+  gap: 0;
+  overflow: hidden;
+  border-radius: 16px 16px 0 0;
+}
+
+.mobileSettingsScroll {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 16px 20px;
+  overscroll-behavior: contain;
+}
+
+.mobileSettingsScroll .controls {
+  gap: 10px;
+}
+
+.mobileSettingsScroll .controlBody {
+  gap: 12px;
+}
+
+@media (max-width: 767px) {
+  .page {
+    height: auto;
+    overflow: visible;
+  }
+
+  .pageHeader {
+    gap: 8px;
+  }
+
+  .pageIcon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .toolCard {
+    height: auto;
+    border: 0;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  .toolContent {
+    height: auto;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .toolCard {
+    background: transparent;
+  }
+
+  .page {
+    gap: 12px;
+  }
+
+  .previewPanel {
+    min-height: 400px;
+  }
+}
